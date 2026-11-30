@@ -1,4 +1,5 @@
 import type { AnalyticsCommands } from "./analytics";
+import type { AppProxyCommands } from "./app-proxy";
 import type { AvailableSlotsCommands } from "./available-slots";
 import type { CheckoutCommands } from "./checkout";
 import type { CustomizationCommands } from "./customization";
@@ -27,6 +28,14 @@ export type NubeAPI = {
 	 * instance — identity comparisons (`===`) hold.
 	 */
 	getAnalytics(): AnalyticsCommands;
+
+	/**
+	 * Returns the App Proxy adapter, used to send requests to the app's own
+	 * backend through the store, signed with the logged-in customer.
+	 * Subsequent calls return the same instance — identity comparisons (`===`)
+	 * hold.
+	 */
+	getAppProxy(): AppProxyCommands;
 
 	/**
 	 * Returns the available-slots adapter, used to discover the static and
