@@ -1,5 +1,6 @@
 /**
- * - `invalid_input`: malformed call, or a path that leaves the app's proxy.
+ * - `invalid_input`: malformed call, a path that leaves the app's proxy, or a
+ *   missing or unknown `prefix`.
  * - `not_supported`: the app has no App Proxy on this store.
  * - `redirected`: the store redirected instead of reaching the proxy
  *   (password-protected store, another domain).
@@ -28,6 +29,11 @@ export type AppProxyMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
  * The store forwards only `Content-Type` to the app.
  */
 export type AppProxyRequestInit = {
+	/**
+	 * Which of the app's proxies to use. Required only when the app has more
+	 * than one.
+	 */
+	prefix?: string;
 	method?: AppProxyMethod;
 	headers?: Record<string, string>;
 	body?: string;
