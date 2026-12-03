@@ -93,19 +93,15 @@ export function buildSettingsRules(
 	return rules;
 }
 
-/** Replaces the settings rules with the ones for `settings`. */
+/**
+ * Replaces the settings rules with the ones for `settings`. Rejects when
+ * Chrome refuses them, leaving the previous rules in place.
+ */
 async function syncSettingsRules(settings: DevToolsSettings) {
-	try {
-		await chrome.declarativeNetRequest.updateDynamicRules({
-			removeRuleIds: SETTINGS_RULE_IDS,
-			addRules: buildSettingsRules(settings),
-		});
-	} catch (error) {
-		console.error(
-			"[NubeSDK DevTools] failed to update the settings rules",
-			error,
-		);
-	}
+	await chrome.declarativeNetRequest.updateDynamicRules({
+		removeRuleIds: SETTINGS_RULE_IDS,
+		addRules: buildSettingsRules(settings),
+	});
 }
 
 /**
@@ -127,7 +123,10 @@ export async function ensureSettingsRules() {
 	}
 }
 
-/** Applies the settings the panel sends. Resolves once the rules are in place. */
+/**
+ * Applies the settings the panel sends. Resolves once the rules are in place,
+ * and rejects when they could not be, so the panel does not save them.
+ */
 export async function applySettings(value: unknown): Promise<DevToolsSettings> {
 	const settings = normalizeSettings(value);
 	await syncSettingsRules(settings);

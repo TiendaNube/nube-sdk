@@ -9,6 +9,7 @@ import {
 	AUTO_SLOTS_HEADER_NAME,
 	DEVTOOLS_HEADER_NAME,
 	SDK_ADAPTER_URL_REGEX,
+	applySettings,
 	buildSettingsRules,
 } from "./settings-rules";
 
@@ -183,5 +184,28 @@ describe("buildSettingsRules", () => {
 				"https://nsk-cdn-static.tiendanube.com/vidstack-0.1.0.min.js",
 			),
 		).toBe(false);
+	});
+});
+
+describe("applySettings", () => {
+	it("rejects when Chrome refuses the rules, so the panel does not save them", async () => {
+		chrome.declarativeNetRequest.updateDynamicRules = vi
+			.fn()
+			.mockRejectedValue(new Error("rule refused"));
+
+		await expect(applySettings({ forceSdkAutoSlots: true })).rejects.toThrow(
+			"rule refused",
+		);
+	});
+
+	it("resolves with the normalized settings once the rules are in place", async () => {
+		chrome.declarativeNetRequest.updateDynamicRules = vi
+			.fn()
+			.mockResolvedValue(undefined);
+
+		await expect(applySettings({ forceSdkAutoSlots: true })).resolves.toEqual({
+			...DEFAULT_SETTINGS,
+			forceSdkAutoSlots: true,
+		});
 	});
 });

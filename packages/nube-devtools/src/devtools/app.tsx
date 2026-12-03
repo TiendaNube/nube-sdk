@@ -13,6 +13,7 @@ import {
 	NubeStatusProvider,
 	useNubeStatusContext,
 } from "@/contexts/nube-status-context";
+import { useApplySavedSettings } from "@/hooks/use-devtools-settings";
 import {
 	NavigationProvider,
 	PAGES,
@@ -52,6 +53,7 @@ const AppContent = () => {
 	const { currentPage } = useNavigation();
 	const autoSlots = useAutoSlotsFlag();
 	const nubeStatus = useNubeStatusContext();
+	useApplySavedSettings();
 
 	// Without the SDK only Settings is available, and it is what can make a page
 	// load the SDK. The saved tab is kept for the next page that has it.

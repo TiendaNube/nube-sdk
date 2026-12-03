@@ -25,6 +25,19 @@ async function applySettings(
 }
 
 /**
+ * Re-applies the saved settings once, so the rules match them again, e.g.
+ * after an update. Called where it runs on every panel open, whatever tab is
+ * shown.
+ */
+export function useApplySavedSettings() {
+	useEffect(() => {
+		applySettings(loadSettings()).catch((error) =>
+			console.error("[NubeSDK DevTools] failed to apply the settings", error),
+		);
+	}, []);
+}
+
+/**
  * The DevTools settings, kept in the extension's `localStorage`. `settings`
  * is null until they are loaded. `update` resolves once the service worker
  * has applied the change, so a page reload right after it already uses the
@@ -36,12 +49,7 @@ export function useDevToolsSettings() {
 	current.current = settings;
 
 	useEffect(() => {
-		const loaded = loadSettings();
-		setSettings(loaded);
-		// Keeps the rules in step with the stored settings, e.g. after an update.
-		applySettings(loaded).catch((error) =>
-			console.error("[NubeSDK DevTools] failed to apply the settings", error),
-		);
+		setSettings(loadSettings());
 
 		// Another panel may change them too.
 		const onStorage = (event: StorageEvent) => {
