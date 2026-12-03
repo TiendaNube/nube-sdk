@@ -1,17 +1,34 @@
 import {
+	APPLY_SETTINGS_ACTION,
 	DEFAULT_SETTINGS,
 	type DevToolsSettings,
-	SAVE_SETTINGS_ACTION,
 	SETTINGS_STORAGE_KEY,
 	loadSettings,
-	normalizeSettings,
+	parseSettings,
+	storeSettings,
 } from "@/utils/settings";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+/** Has the service worker turn the settings into network rules. */
+async function applySettings(
+	settings: DevToolsSettings,
+): Promise<DevToolsSettings> {
+	const response = (await chrome.runtime.sendMessage({
+		action: APPLY_SETTINGS_ACTION,
+		payload: settings,
+	})) as { settings?: DevToolsSettings; error?: string } | undefined;
+
+	if (!response?.settings) {
+		throw new Error(response?.error ?? "Could not save the settings");
+	}
+	return response.settings;
+}
+
 /**
- * The DevTools settings, kept in sync with storage. `settings` is null until
- * they are loaded. `update` resolves once the service worker has applied the
- * change, so a page reload right after it already uses the new rules.
+ * The DevTools settings, kept in the extension's `localStorage`. `settings`
+ * is null until they are loaded. `update` resolves once the service worker
+ * has applied the change, so a page reload right after it already uses the
+ * new rules.
  */
 export function useDevToolsSettings() {
 	const [settings, setSettings] = useState<DevToolsSettings | null>(null);
@@ -19,40 +36,29 @@ export function useDevToolsSettings() {
 	current.current = settings;
 
 	useEffect(() => {
-		let active = true;
-		loadSettings().then((loaded) => {
-			if (active) setSettings(loaded);
-		});
+		const loaded = loadSettings();
+		setSettings(loaded);
+		// Keeps the rules in step with the stored settings, e.g. after an update.
+		applySettings(loaded).catch((error) =>
+			console.error("[NubeSDK DevTools] failed to apply the settings", error),
+		);
 
 		// Another panel may change them too.
-		const onChanged = (
-			changes: Record<string, chrome.storage.StorageChange>,
-			area: string,
-		) => {
-			if (area === "local" && SETTINGS_STORAGE_KEY in changes) {
-				setSettings(normalizeSettings(changes[SETTINGS_STORAGE_KEY].newValue));
+		const onStorage = (event: StorageEvent) => {
+			if (event.key === SETTINGS_STORAGE_KEY) {
+				setSettings(parseSettings(event.newValue));
 			}
 		};
-		chrome.storage.onChanged.addListener(onChanged);
-
-		return () => {
-			active = false;
-			chrome.storage.onChanged.removeListener(onChanged);
-		};
+		window.addEventListener("storage", onStorage);
+		return () => window.removeEventListener("storage", onStorage);
 	}, []);
 
 	const update = useCallback(async (changes: Partial<DevToolsSettings>) => {
 		const next = { ...(current.current ?? DEFAULT_SETTINGS), ...changes };
-		const response = (await chrome.runtime.sendMessage({
-			action: SAVE_SETTINGS_ACTION,
-			payload: next,
-		})) as { settings?: DevToolsSettings; error?: string } | undefined;
-
-		if (!response?.settings) {
-			throw new Error(response?.error ?? "Could not save the settings");
-		}
-		setSettings(response.settings);
-		return response.settings;
+		const applied = await applySettings(next);
+		storeSettings(applied);
+		setSettings(applied);
+		return applied;
 	}, []);
 
 	return { settings, update };
