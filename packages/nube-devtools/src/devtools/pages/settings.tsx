@@ -49,6 +49,21 @@ const SettingRow = ({
 	</div>
 );
 
+const SettingsGroup = ({
+	title,
+	children,
+}: {
+	title: string;
+	children: ReactNode;
+}) => (
+	<section className="space-y-2">
+		<h2 className="px-1 text-xs font-medium text-muted-foreground">{title}</h2>
+		<Card className="border-border bg-card">
+			<CardContent className="px-4 divide-y">{children}</CardContent>
+		</Card>
+	</section>
+);
+
 export function SettingsPage() {
 	const { settings, update } = useDevToolsSettings();
 	const [sdkUrl, setSdkUrl] = useState("");
@@ -112,25 +127,12 @@ export function SettingsPage() {
 				</nav>
 				<div className="flex-1 overflow-y-auto p-4 flex justify-center">
 					{settings && (
-						<Card className="w-full max-w-lg border-border bg-card">
-							<CardContent className="px-4 divide-y">
-								<SettingRow
-									id="setting-force-sdk-auto-slots"
-									title="Activate NubeSDK auto-slots"
-									description="Enables auto-slots mode for Open FTP or deprecated themes without SDK support. Use this to validate your app against this mode or generate adjustment scripts for existing stores."
-									checked={settings.forceSdkAutoSlots}
-									onCheckedChange={(checked) =>
-										save(
-											checked
-												? { forceSdkAutoSlots: true, forceSdkFromUrl: false }
-												: { forceSdkAutoSlots: false },
-										)
-									}
-								/>
+						<div className="w-full max-w-lg space-y-4">
+							<SettingsGroup title="Debug">
 								<SettingRow
 									id="setting-force-sdk-from-url"
 									title="Load NubeSDK from URL"
-									description="Loads the NubeSDK from the specified location instead of the production URL."
+									description="Loads the NubeSDK vanilla-adapter from a specific URL instead of the current production version. Used to run tests against old or unreleased versions."
 									checked={settings.forceSdkFromUrl}
 									disabled={!urlIsValid}
 									onCheckedChange={(checked) =>
@@ -164,8 +166,23 @@ export function SettingsPage() {
 										</p>
 									)}
 								</SettingRow>
-							</CardContent>
-						</Card>
+							</SettingsGroup>
+							<SettingsGroup title="Beta Features">
+								<SettingRow
+									id="setting-force-sdk-auto-slots"
+									title="Activate NubeSDK auto-slots"
+									description="Enables auto-slots mode for Open FTP or deprecated themes without SDK support. Use this to validate your app against this mode or generate adjustment scripts for existing stores."
+									checked={settings.forceSdkAutoSlots}
+									onCheckedChange={(checked) =>
+										save(
+											checked
+												? { forceSdkAutoSlots: true, forceSdkFromUrl: false }
+												: { forceSdkAutoSlots: false },
+										)
+									}
+								/>
+							</SettingsGroup>
+						</div>
 					)}
 				</div>
 			</div>
