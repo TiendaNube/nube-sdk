@@ -3,11 +3,13 @@ import {
 	DEFAULT_SETTINGS,
 	changesPageLoad,
 	normalizeSettings,
+	parseSettings,
 } from "../utils/settings";
 import {
 	AUTO_SLOTS_HEADER_NAME,
 	DEVTOOLS_HEADER_NAME,
 	SDK_ADAPTER_URL_REGEX,
+	applySettings,
 	buildSettingsRules,
 } from "./settings-rules";
 
@@ -72,6 +74,20 @@ describe("normalizeSettings", () => {
 		expect(
 			normalizeSettings({ forceSdkFromUrl: true, sdkUrl: ` ${UNSTABLE_URL} ` }),
 		).toMatchObject({ forceSdkFromUrl: true, sdkUrl: UNSTABLE_URL });
+	});
+});
+
+describe("parseSettings", () => {
+	it("reads the stored JSON", () => {
+		expect(parseSettings(JSON.stringify({ forceSdkAutoSlots: true }))).toEqual({
+			...DEFAULT_SETTINGS,
+			forceSdkAutoSlots: true,
+		});
+	});
+
+	it("gives the defaults when nothing or garbage is stored", () => {
+		expect(parseSettings(null)).toEqual(DEFAULT_SETTINGS);
+		expect(parseSettings("{not json")).toEqual(DEFAULT_SETTINGS);
 	});
 });
 
@@ -168,5 +184,28 @@ describe("buildSettingsRules", () => {
 				"https://nsk-cdn-static.tiendanube.com/vidstack-0.1.0.min.js",
 			),
 		).toBe(false);
+	});
+});
+
+describe("applySettings", () => {
+	it("rejects when Chrome refuses the rules, so the panel does not save them", async () => {
+		chrome.declarativeNetRequest.updateDynamicRules = vi
+			.fn()
+			.mockRejectedValue(new Error("rule refused"));
+
+		await expect(applySettings({ forceSdkAutoSlots: true })).rejects.toThrow(
+			"rule refused",
+		);
+	});
+
+	it("resolves with the normalized settings once the rules are in place", async () => {
+		chrome.declarativeNetRequest.updateDynamicRules = vi
+			.fn()
+			.mockResolvedValue(undefined);
+
+		await expect(applySettings({ forceSdkAutoSlots: true })).resolves.toEqual({
+			...DEFAULT_SETTINGS,
+			forceSdkAutoSlots: true,
+		});
 	});
 });

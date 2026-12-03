@@ -44,6 +44,6 @@ export default defineManifest({
 			matches: [],
 		},
 	],
-	permissions: ["scripting", "activeTab", "declarativeNetRequest", "storage"],
+	permissions: ["scripting", "activeTab", "declarativeNetRequest"],
 	host_permissions: ["http://*/*", "https://*/*"],
 });

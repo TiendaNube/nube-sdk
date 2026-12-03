@@ -1,10 +1,10 @@
-import { SAVE_SETTINGS_ACTION } from "../utils/settings";
+import { APPLY_SETTINGS_ACTION } from "../utils/settings";
 import {
 	handleDevToolsEvents,
 	handleDevToolsResendEvent,
 	handleDevToolsVerifyNubeSdkStatus,
 } from "./nube-dev-tools";
-import { saveSettings, syncSettingsRules } from "./settings-rules";
+import { applySettings, ensureSettingsRules } from "./settings-rules";
 
 chrome.scripting
 	.registerContentScripts([
@@ -69,10 +69,9 @@ chrome.scripting
 		// Already registered (e.g. service worker restart) — safe to ignore.
 	});
 
-// Wrapped: the listeners receive event details, which are not settings.
-chrome.runtime.onInstalled.addListener(() => syncSettingsRules());
-chrome.runtime.onStartup.addListener(() => syncSettingsRules());
-syncSettingsRules();
+chrome.runtime.onInstalled.addListener(ensureSettingsRules);
+chrome.runtime.onStartup.addListener(ensureSettingsRules);
+ensureSettingsRules();
 
 function updateExtensionBadge(connected: boolean) {
 	if (connected) {
@@ -107,8 +106,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 		return true;
 	}
 
-	if (message.action === SAVE_SETTINGS_ACTION) {
-		saveSettings(message.payload).then(
+	if (message.action === APPLY_SETTINGS_ACTION) {
+		applySettings(message.payload).then(
 			(settings) => sendResponse({ settings }),
 			(error) => sendResponse({ error: String(error) }),
 		);

@@ -1,7 +1,8 @@
 /**
- * DevTools settings that change how pages load. They live in
- * `chrome.storage.local`, so they apply on every website, and the service
- * worker turns them into network rules (see `background/settings-rules.ts`).
+ * DevTools settings that change how pages load. They live in the extension's
+ * `localStorage`, like the other panel preferences, so they apply on every
+ * website. The service worker turns them into network rules (see
+ * `background/settings-rules.ts`), which Chrome keeps across restarts.
  */
 export type DevToolsSettings = {
 	/**
@@ -17,8 +18,8 @@ export type DevToolsSettings = {
 
 export const SETTINGS_STORAGE_KEY = "nube-devtools-settings";
 
-/** Message the panel sends the service worker to save the settings. */
-export const SAVE_SETTINGS_ACTION = "nube-devtools-save-settings";
+/** Message the panel sends the service worker to apply the settings. */
+export const APPLY_SETTINGS_ACTION = "nube-devtools-apply-settings";
 
 export const DEFAULT_SETTINGS: DevToolsSettings = {
 	forceSdkAutoSlots: false,
@@ -71,7 +72,19 @@ export function changesPageLoad(
 	);
 }
 
-export async function loadSettings(): Promise<DevToolsSettings> {
-	const stored = await chrome.storage.local.get(SETTINGS_STORAGE_KEY);
-	return normalizeSettings(stored[SETTINGS_STORAGE_KEY]);
+/** Parses a stored value; anything unreadable gives the defaults. */
+export function parseSettings(raw: string | null): DevToolsSettings {
+	try {
+		return normalizeSettings(raw === null ? null : JSON.parse(raw));
+	} catch {
+		return normalizeSettings(null);
+	}
+}
+
+export function loadSettings(): DevToolsSettings {
+	return parseSettings(localStorage.getItem(SETTINGS_STORAGE_KEY));
+}
+
+export function storeSettings(settings: DevToolsSettings) {
+	localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
 }
