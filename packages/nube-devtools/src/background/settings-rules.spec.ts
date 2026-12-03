@@ -3,6 +3,7 @@ import {
 	DEFAULT_SETTINGS,
 	changesPageLoad,
 	normalizeSettings,
+	parseSettings,
 } from "../utils/settings";
 import {
 	AUTO_SLOTS_HEADER_NAME,
@@ -72,6 +73,20 @@ describe("normalizeSettings", () => {
 		expect(
 			normalizeSettings({ forceSdkFromUrl: true, sdkUrl: ` ${UNSTABLE_URL} ` }),
 		).toMatchObject({ forceSdkFromUrl: true, sdkUrl: UNSTABLE_URL });
+	});
+});
+
+describe("parseSettings", () => {
+	it("reads the stored JSON", () => {
+		expect(parseSettings(JSON.stringify({ forceSdkAutoSlots: true }))).toEqual({
+			...DEFAULT_SETTINGS,
+			forceSdkAutoSlots: true,
+		});
+	});
+
+	it("gives the defaults when nothing or garbage is stored", () => {
+		expect(parseSettings(null)).toEqual(DEFAULT_SETTINGS);
+		expect(parseSettings("{not json")).toEqual(DEFAULT_SETTINGS);
 	});
 });
 

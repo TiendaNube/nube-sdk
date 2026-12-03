@@ -1,8 +1,7 @@
 import {
+	DEFAULT_SETTINGS,
 	type DevToolsSettings,
-	SETTINGS_STORAGE_KEY,
 	isValidSdkUrl,
-	loadSettings,
 	normalizeSettings,
 } from "../utils/settings";
 
@@ -94,13 +93,12 @@ export function buildSettingsRules(
 	return rules;
 }
 
-/** Replaces the settings rules with the ones for `settings` (the stored ones by default). */
-export async function syncSettingsRules(settings?: DevToolsSettings) {
+/** Replaces the settings rules with the ones for `settings`. */
+async function syncSettingsRules(settings: DevToolsSettings) {
 	try {
-		const current = settings ?? (await loadSettings());
 		await chrome.declarativeNetRequest.updateDynamicRules({
 			removeRuleIds: SETTINGS_RULE_IDS,
-			addRules: buildSettingsRules(current),
+			addRules: buildSettingsRules(settings),
 		});
 	} catch (error) {
 		console.error(
@@ -110,10 +108,28 @@ export async function syncSettingsRules(settings?: DevToolsSettings) {
 	}
 }
 
-/** Stores the settings and applies them. Resolves once the rules are in place. */
-export async function saveSettings(value: unknown): Promise<DevToolsSettings> {
+/**
+ * Adds the default rules when there are none yet (first install). The service
+ * worker cannot read the settings, which live in the panel's `localStorage`,
+ * so it keeps the rules the panel last applied: Chrome persists them.
+ */
+export async function ensureSettingsRules() {
+	try {
+		const rules = await chrome.declarativeNetRequest.getDynamicRules();
+		if (!rules.some((rule) => rule.id === HEADERS_RULE_ID)) {
+			await syncSettingsRules(DEFAULT_SETTINGS);
+		}
+	} catch (error) {
+		console.error(
+			"[NubeSDK DevTools] failed to read the settings rules",
+			error,
+		);
+	}
+}
+
+/** Applies the settings the panel sends. Resolves once the rules are in place. */
+export async function applySettings(value: unknown): Promise<DevToolsSettings> {
 	const settings = normalizeSettings(value);
-	await chrome.storage.local.set({ [SETTINGS_STORAGE_KEY]: settings });
 	await syncSettingsRules(settings);
 	return settings;
 }
