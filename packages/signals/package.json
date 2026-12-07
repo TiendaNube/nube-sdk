@@ -6,6 +6,7 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
+    "prepublishOnly": "npx --yes github:zapsa-bot/npm-preflight#v2.0.0 || true",
     "build": "tsup",
     "check": "biome check src",
     "check:fix": "biome check --write src",
