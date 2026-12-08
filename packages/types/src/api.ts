@@ -30,10 +30,8 @@ export type NubeAPI = {
 	getAnalytics(): AnalyticsCommands;
 
 	/**
-	 * Returns the App Proxy adapter, used to send requests to the app's own
-	 * backend through the store, signed with the logged-in customer.
-	 * Subsequent calls return the same instance — identity comparisons (`===`)
-	 * hold.
+	 * Returns the App Proxy adapter. Subsequent calls return the same
+	 * instance — identity comparisons (`===`) hold.
 	 */
 	getAppProxy(): AppProxyCommands;
 

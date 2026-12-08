@@ -24,15 +24,8 @@ export type AppProxyFailure = {
 
 export type AppProxyMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
-/**
- * Headers and body are plain strings because they cross the bridge as JSON.
- * The store forwards only `Content-Type` to the app.
- */
+/** The store forwards only `Content-Type` to the app. */
 export type AppProxyRequestInit = {
-	/**
-	 * Which of the app's proxies to use. Required only when the app has more
-	 * than one.
-	 */
 	prefix?: string;
 	method?: AppProxyMethod;
 	headers?: Record<string, string>;
@@ -42,7 +35,6 @@ export type AppProxyRequestInit = {
 export type AppProxyResponse = {
 	status: number;
 	statusText: string;
-	/** Lower-case names. */
 	headers: Record<string, string>;
 	body: string;
 };
