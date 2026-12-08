@@ -42,12 +42,6 @@ export type AppProxyFetchResult =
 	| { ok: true; response: AppProxyResponse }
 	| AppProxyFailure;
 
-/**
- * Requests to the app's own App Proxy, reached as `nube.api.getAppProxy()`.
- * The store signs them with the store and the logged-in customer
- * (`X-Linkedstore-HMAC-SHA256`), so the app's backend can trust who the
- * customer is.
- */
 export type AppProxyCommands = {
 	/**
 	 * `path` is relative to the proxy: `/customer/login` goes to
