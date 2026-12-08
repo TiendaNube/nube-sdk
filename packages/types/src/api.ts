@@ -29,10 +29,6 @@ export type NubeAPI = {
 	 */
 	getAnalytics(): AnalyticsCommands;
 
-	/**
-	 * Returns the App Proxy adapter. Subsequent calls return the same
-	 * instance — identity comparisons (`===`) hold.
-	 */
 	getAppProxy(): AppProxyCommands;
 
 	/**

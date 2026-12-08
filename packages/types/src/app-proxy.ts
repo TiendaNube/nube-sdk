@@ -24,7 +24,6 @@ export type AppProxyFailure = {
 
 export type AppProxyMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
-/** The store forwards only `Content-Type` to the app. */
 export type AppProxyRequestInit = {
 	prefix?: string;
 	method?: AppProxyMethod;
@@ -39,7 +38,6 @@ export type AppProxyResponse = {
 	body: string;
 };
 
-/** `ok: true` for any HTTP status: check `response.status`. */
 export type AppProxyFetchResult =
 	| { ok: true; response: AppProxyResponse }
 	| AppProxyFailure;
