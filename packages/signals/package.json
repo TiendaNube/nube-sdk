@@ -1,6 +1,6 @@
 {
   "name": "@tiendanube/nube-sdk-signals",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Reactive signals for NubeSDK apps, synchronized with the storefront runtime",
   "type": "module",
   "main": "./dist/index.js",
