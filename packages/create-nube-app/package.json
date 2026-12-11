@@ -3,7 +3,7 @@
 	"description": "Create Nube App",
 	"author": "Nuvemshop / Tiendanube",
 	"license": "MIT",
-	"version": "0.32.0",
+	"version": "0.32.1",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/TiendaNube/nube-sdk.git"
