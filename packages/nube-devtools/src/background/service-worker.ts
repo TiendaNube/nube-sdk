@@ -1,5 +1,11 @@
 import { APPLY_SETTINGS_ACTION } from "../utils/settings";
 import {
+	isFromExtensionPage,
+	isPlainObject,
+	isTabId,
+	parseReplayEventPayload,
+} from "./message-guards";
+import {
 	handleDevToolsEvents,
 	handleDevToolsResendEvent,
 	handleDevToolsVerifyNubeSdkStatus,
@@ -84,17 +90,16 @@ function updateExtensionBadge(connected: boolean) {
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-	if (message.action === "nube-devtools-app-server-status") {
-		updateExtensionBadge(message.payload?.connected === true);
+	// `onMessage` only delivers the extension's own messages; checked anyway so
+	// the listener does not depend on it.
+	if (sender.id !== chrome.runtime.id || !isPlainObject(message)) {
 		return false;
 	}
+	const payload: unknown = message.payload;
 
-	if (message.action === "nube-devtools-check-nube-status") {
-		handleDevToolsVerifyNubeSdkStatus({
-			sendResponse,
-			tabId: message.payload.tabId,
-		});
-		return true;
+	if (message.action === "nube-devtools-app-server-status") {
+		updateExtensionBadge(isPlainObject(payload) && payload.connected === true);
+		return false;
 	}
 
 	if (message.action === "nube-devtools-monitor-events") {
@@ -106,8 +111,26 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 		return true;
 	}
 
+	// Everything below acts on a tab named in the payload or changes the
+	// network rules: for the extension's own pages only, never the content
+	// script.
+	if (!isFromExtensionPage(sender, chrome.runtime.id)) {
+		return false;
+	}
+
+	if (message.action === "nube-devtools-check-nube-status") {
+		if (!isPlainObject(payload) || !isTabId(payload.tabId)) {
+			return false;
+		}
+		handleDevToolsVerifyNubeSdkStatus({
+			sendResponse,
+			tabId: payload.tabId,
+		});
+		return true;
+	}
+
 	if (message.action === APPLY_SETTINGS_ACTION) {
-		applySettings(message.payload).then(
+		applySettings(payload).then(
 			(settings) => sendResponse({ settings }),
 			(error) => sendResponse({ error: String(error) }),
 		);
@@ -115,7 +138,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 	}
 
 	if (message.action === "nube-devtools-replay-event") {
-		handleDevToolsResendEvent(sendResponse, message.payload);
+		const request = parseReplayEventPayload(payload);
+		if (!request) {
+			sendResponse({ status: false });
+			return false;
+		}
+		handleDevToolsResendEvent(sendResponse, request);
 		return true;
 	}
+
+	return false;
 });

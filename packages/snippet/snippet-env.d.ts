@@ -87,6 +87,22 @@ declare global {
 	const Toast: typeof import("@tiendanube/nube-sdk-jsx").Toast;
 	/** Svg component - SVG graphics container and elements */
 	const Svg: typeof import("@tiendanube/nube-sdk-jsx").Svg;
+	/** Video component - video player and its controls */
+	const Video: typeof import("@tiendanube/nube-sdk-jsx").Video;
+	/** VideoStories component - stories-style video list */
+	const VideoStories: typeof import("@tiendanube/nube-sdk-jsx").VideoStories;
+	/** Carousel component - slides with navigation controls */
+	const Carousel: typeof import("@tiendanube/nube-sdk-jsx").Carousel;
+	/** Popover component - floating content anchored to a button */
+	const Popover: typeof import("@tiendanube/nube-sdk-jsx").Popover;
+	/** Form component - form root, fields and submission states */
+	const Form: typeof import("@tiendanube/nube-sdk-jsx").Form;
+	/** Table component - tabular data with header, body, rows and cells */
+	const Table: typeof import("@tiendanube/nube-sdk-jsx").Table;
+	/** Show component - renders its children when a condition holds */
+	const Show: typeof import("@tiendanube/nube-sdk-jsx").Show;
+	/** Match component - renders the first branch that matches a value */
+	const Match: typeof import("@tiendanube/nube-sdk-jsx").Match;
 
 	// ============================================================================
 	// UI Utilities (from @tiendanube/nube-sdk-ui)
