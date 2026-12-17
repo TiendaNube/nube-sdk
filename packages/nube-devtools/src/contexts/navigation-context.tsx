@@ -8,6 +8,7 @@ export const PAGES = {
 	APPS: "apps",
 	LOCAL_MODE: "local-mode",
 	COMPONENTS: "components",
+	SLOTS: "slots",
 	SVG_CONVERT: "svg-convert",
 	STATE: "state",
 	API_CALLS: "api-calls",
