@@ -59,7 +59,7 @@ chrome.scripting
 		// Already registered (e.g. service worker restart) — safe to ignore.
 	});
 
-// Own call for the same reason. A no-op unless the Components page's "Show
+// Own call for the same reason. A no-op unless the Slots page's "Show
 // slots" toggle is on.
 chrome.scripting
 	.registerContentScripts([

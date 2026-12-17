@@ -1,5 +1,5 @@
 /**
- * The Components page's "Show slots" toggle. What draws the slots is
+ * The Slots page's "Show slots" toggle. What draws the slots is
  * `public/inject-show-slots.js`, which runs on every page load and reads the
  * flag below; both constants are duplicated there and must stay in sync.
  */

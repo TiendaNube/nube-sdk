@@ -1,9 +1,9 @@
 /**
- * "Show slots" from the Components page: renders the name of every slot the
+ * "Show slots" from the Slots page: renders the name of every slot the
  * page offers inside that slot, so a developer can see where each one is.
  *
  * Registered by the service worker to run at `document_start` in the MAIN
- * world, and a no-op unless the Components page turned the toggle on (a flag
+ * world, and a no-op unless the Slots page turned the toggle on (a flag
  * in the page's `sessionStorage`). The toggle reloads the page, so the slots
  * are only ever drawn from a clean start and never have to be removed.
  *
