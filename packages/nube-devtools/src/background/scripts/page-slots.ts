@@ -25,6 +25,10 @@ export const highlightSlots = (
 	const MIN_HEIGHT = 3;
 
 	document.getElementById(OVERLAY_ID)?.remove();
+	// Stops the scroll tracking of the overlay being replaced.
+	const page = window as { __nubeDevtoolsHighlight?: AbortController };
+	page.__nubeDevtoolsHighlight?.abort();
+	page.__nubeDevtoolsHighlight = undefined;
 	if (targets.length === 0) return true;
 
 	const picked: Element[] = [];
@@ -130,12 +134,14 @@ export const highlightSlots = (
 	place();
 
 	// The boxes are fixed to the viewport, so they follow the page as it
-	// scrolls (the panel scrolls it to a slot) until the overlay is removed.
-	const follow = () => {
-		if (overlay.isConnected) place();
-		else window.removeEventListener("scroll", follow, true);
-	};
-	window.addEventListener("scroll", follow, true);
+	// scrolls (the panel scrolls it to a slot) until the overlay is replaced
+	// or cleared, here or by the components overlay.
+	const tracking = new AbortController();
+	page.__nubeDevtoolsHighlight = tracking;
+	window.addEventListener("scroll", place, {
+		capture: true,
+		signal: tracking.signal,
+	});
 
 	document.body.appendChild(overlay);
 	return true;

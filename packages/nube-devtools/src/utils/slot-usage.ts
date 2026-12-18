@@ -15,6 +15,13 @@ export type SlotUsage = {
 
 const quote = (value: string) => JSON.stringify(value);
 
+/** Page text as JSX text; quoted when it could be read as code. */
+const jsxText = (text: string) =>
+	/^[\w .,:-]*$/.test(text) ? text : `{${quote(text)}}`;
+
+/** Page text inside a `//` comment, which a line break would end. */
+const inComment = (text: string) => text.replace(/[\r\n\u2028\u2029]+/g, " ");
+
 const JSX = "@tiendanube/nube-sdk-jsx";
 const HELPER = "@tiendanube/nube-sdk-helper";
 
@@ -40,7 +47,7 @@ function singleUsage(slot: SlotItem): SlotUsage {
 			`nube.render(
 	${quote(slot.slotId)},
 	<Box>
-		<Text>Hello from ${slot.slotId}</Text>
+		<Text>${jsxText(`Hello from ${slot.slotId}`)}</Text>
 	</Box>,
 );`,
 		),
@@ -52,7 +59,7 @@ function sectionUsage(slot: SlotItem): SlotUsage {
 	if (!section) return singleUsage(slot);
 
 	const component = `<Box>
-		<Text>Hello ${section.position} the ${section.type || "section"}</Text>
+		<Text>${jsxText(`Hello ${section.position} the ${section.type || "section"}`)}</Text>
 	</Box>,`;
 	const isAround =
 		section.position === "before" || section.position === "after";
@@ -83,7 +90,7 @@ function sectionUsage(slot: SlotItem): SlotUsage {
 			],
 			`setNubeInstance(nube);
 
-// On this page: ${slot.slotId}
+// On this page: ${inComment(slot.slotId)}
 ui.render(
 	${query}(${quote(section.type)}),
 	${component}
@@ -94,7 +101,7 @@ ui.render(
 
 function picksComment(picks: string[]): string {
 	if (picks.length === 0) return "";
-	const shown = picks.slice(0, MAX_PICKS).join(", ");
+	const shown = inComment(picks.slice(0, MAX_PICKS).join(", "));
 	const more = picks.length > MAX_PICKS ? `, +${picks.length - MAX_PICKS}` : "";
 	return `// On this page: ${shown}${more}\n`;
 }

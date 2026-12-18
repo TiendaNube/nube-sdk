@@ -80,4 +80,31 @@ describe("slotUsage", () => {
 		);
 		expect(code).not.toContain("nube-sdk-helper");
 	});
+
+	it("keeps page text from being read as code in the example", () => {
+		const product = slotUsage(
+			slot({
+				slotId: "after_product_grid_item_name",
+				isRepeatable: true,
+				picks: ["1\n}"],
+			}),
+		).code;
+		expect(product).toContain("// On this page: 1 }\n");
+
+		const section = slotUsage({
+			...sectionSlot("first"),
+			slotId: "before_dynamic_section_x\n}_1",
+			section: {
+				type: "banner{missing}",
+				id: "x",
+				index: 0,
+				position: "before",
+				order: "first",
+			},
+		}).code;
+		expect(section).toContain("// On this page: before_dynamic_section_x }_1");
+		expect(section).toContain(
+			'<Text>{"Hello before the banner{missing}"}</Text>',
+		);
+	});
 });

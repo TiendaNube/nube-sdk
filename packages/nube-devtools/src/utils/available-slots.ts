@@ -235,7 +235,10 @@ export function groupAvailableSlots(slots: AvailableSlots): SlotGroups {
 	}
 	groups.sections = [...sections.values()].sort((a, b) => a.index - b.index);
 
-	const byType = Map.groupBy(groups.sections, (section) => section.type);
+	const byType = new Map<string, SlotSection[]>();
+	for (const section of groups.sections) {
+		byType.set(section.type, [...(byType.get(section.type) ?? []), section]);
+	}
 	for (const sameType of byType.values()) {
 		for (const [order, section] of [
 			["last", sameType.at(-1)],

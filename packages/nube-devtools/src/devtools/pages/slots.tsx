@@ -54,7 +54,7 @@ import {
 	RefreshCwIcon,
 	ScanSearchIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
 import tsx from "react-syntax-highlighter/dist/esm/languages/prism/tsx";
 import {
@@ -134,9 +134,14 @@ export function Slots() {
 	const [search, setSearch] = useState("");
 	const [selectedKey, setSelectedKey] = useState<string | null>(null);
 
+	// A slow read must not replace what a later one already showed.
+	const latestRefresh = useRef(0);
 	const refresh = useCallback(async () => {
+		const refreshId = ++latestRefresh.current;
 		setIsLoading(true);
-		setPage(await readPage());
+		const next = await readPage();
+		if (refreshId !== latestRefresh.current) return;
+		setPage(next);
 		setIsLoading(false);
 		setUpdatedAt(Date.now());
 	}, []);
