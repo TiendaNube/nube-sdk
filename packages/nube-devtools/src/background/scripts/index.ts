@@ -16,6 +16,11 @@ export {
 } from "./page-components";
 export { clearLogs, readLogs } from "./page-logs";
 export {
+	highlightSlots,
+	type NubeSDKSlotTarget,
+	scrollToSlot,
+} from "./page-slots";
+export {
 	clearPerformance,
 	type NubeSDKPerformanceKind,
 	type NubeSDKPerformanceRecord,

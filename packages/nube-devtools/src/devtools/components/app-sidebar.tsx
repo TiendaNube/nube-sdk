@@ -7,6 +7,7 @@ import {
 	ComponentIcon,
 	Database,
 	Gauge,
+	LayoutGrid,
 	LayoutTemplate,
 	Package,
 	ScrollText,
@@ -112,6 +113,11 @@ const menu: {
 		title: "Components",
 		page: PAGES.COMPONENTS,
 		icon: ComponentIcon,
+	},
+	{
+		title: "Slots",
+		page: PAGES.SLOTS,
+		icon: LayoutGrid,
 	},
 	{
 		title: "Logs",
