@@ -162,6 +162,9 @@ export function Slots() {
 	}, []);
 
 	const slots = page?.slots ?? null;
+	const showSlots = page?.showSlots ?? false;
+	const setShowSlots = (checked: boolean) =>
+		setPage((current) => current && { ...current, showSlots: checked });
 	const usage = page?.usage ?? {};
 
 	const groups = useMemo(
@@ -237,39 +240,25 @@ export function Slots() {
 					</div>
 				</nav>
 
-				<div className="flex items-center gap-1 px-1.5 py-1 border-b shrink-0">
-					<div className="flex items-center flex-1 min-w-0 max-w-xs">
-						<SearchInput
-							value={search}
-							onChange={setSearch}
-							placeholder="Filter by slot, pick or section..."
+				{slots && (
+					<div className="flex items-center gap-1 px-1.5 py-1 border-b shrink-0">
+						<div className="flex items-center flex-1 min-w-0 max-w-xs">
+							<SearchInput
+								value={search}
+								onChange={setSearch}
+								placeholder="Filter by slot, pick or section..."
+							/>
+						</div>
+						<ShowSlotsSwitch
+							className="pl-1"
+							checked={showSlots}
+							onChange={setShowSlots}
 						/>
-					</div>
-					<label
-						className="flex items-center gap-1.5 shrink-0 pl-1 text-xs"
-						title="Render every slot's name inside it. Reloads the page."
-					>
-						<Switch
-							className="h-4 w-7 [&>span]:size-3 [&>span]:data-[state=checked]:translate-x-3"
-							checked={page?.showSlots ?? false}
-							onCheckedChange={async (checked) => {
-								if (await writeShowSlots(checked)) {
-									setPage(
-										(current) => current && { ...current, showSlots: checked },
-									);
-								} else {
-									toast.error("Could not change the page's slots display");
-								}
-							}}
-						/>
-						Show slots
-					</label>
-					{slots && (
 						<span className="ml-auto shrink-0 pr-1 text-xs text-muted-foreground">
 							{slots.static.length} static · {slots.dynamic.length} dynamic
 						</span>
-					)}
-				</div>
+					</div>
+				)}
 
 				<div className="flex-1 overflow-hidden">
 					{groups && visible ? (
@@ -303,10 +292,21 @@ export function Slots() {
 								</p>
 							) : (
 								<>
-									<p className="text-sm">Slots not available on this page</p>
-									<p className="text-xs text-muted-foreground max-w-xs">
-										This page does not publish its list of slots. Its NubeSDK
-										version may not support it, or the SDK has not started yet.
+									<p className="text-sm">This page does not list its slots</p>
+									<p className="text-xs text-muted-foreground max-w-sm">
+										Its NubeSDK version does not publish the list yet, or the
+										SDK has not started, so the slots and their details can't be
+										listed here. You can still see where they are on the page
+										itself:
+									</p>
+									<ShowSlotsSwitch
+										className="mt-1 rounded-md border px-2.5 py-1.5"
+										label="Show slots on the page"
+										checked={showSlots}
+										onChange={setShowSlots}
+									/>
+									<p className="text-[11px] text-muted-foreground">
+										Renders every slot's name inside it. Reloads the page.
 									</p>
 								</>
 							)}
@@ -315,6 +315,36 @@ export function Slots() {
 				</div>
 			</div>
 		</Layout>
+	);
+}
+
+/** Turns the slot labels on the page on or off, which reloads it. */
+function ShowSlotsSwitch({
+	checked,
+	onChange,
+	label = "Show slots",
+	className = "",
+}: {
+	checked: boolean;
+	onChange: (checked: boolean) => void;
+	label?: string;
+	className?: string;
+}) {
+	return (
+		<label
+			className={`flex items-center gap-1.5 shrink-0 text-xs ${className}`}
+			title="Render every slot's name inside it. Reloads the page."
+		>
+			<Switch
+				className="h-4 w-7 [&>span]:size-3 [&>span]:data-[state=checked]:translate-x-3"
+				checked={checked}
+				onCheckedChange={async (next) => {
+					if (await writeShowSlots(next)) onChange(next);
+					else toast.error("Could not change the page's slots display");
+				}}
+			/>
+			{label}
+		</label>
 	);
 }
 
