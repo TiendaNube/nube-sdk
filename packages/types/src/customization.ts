@@ -229,10 +229,49 @@ export type Customization = {
 	 *   return { text: "Reservar" };
 	 * });
 	 * ```
+	 *
+	 * On many themes the card of a product **with variants** has no
+	 * add-to-cart button: its call to action opens the quick shop, where the
+	 * shopper picks a variant first. That one is
+	 * {@link Customization."product-grid-quick-shop-button"}.
 	 */
 	"add-to-cart-button": AllowedCustomizationOptions<
 		"text" | "fontColor" | "backgroundColor" | "borderRadius" | "disabled"
 	>;
+	/**
+	 * The call to action on the card of a product **with variants**, in a
+	 * product grid: category, search and home listings, and the related
+	 * products on a product page. It opens the quick shop, where the shopper
+	 * picks a variant, instead of adding to the cart — which is why it is not
+	 * {@link Customization."add-to-cart-button"}. The card of a product
+	 * without variants carries that one, and so does the quick shop once open.
+	 *
+	 * `text` replaces its label. Every card belongs to a different product, so
+	 * this target is usually set with a resolver, which gets each card's
+	 * product. An app that renames the call to action of some products sends
+	 * both targets, so the label is the same on every surface:
+	 *
+	 * ```ts
+	 * const preOrder = (product: CustomizationProduct) =>
+	 *   product.tags?.includes("pre-order") ? { text: "Reservar" } : undefined;
+	 *
+	 * customization.set({
+	 *   "add-to-cart-button": preOrder,
+	 *   "product-grid-quick-shop-button": preOrder,
+	 * });
+	 * ```
+	 *
+	 * Only what the shopper reads changes: the button still opens the quick
+	 * shop. Some themes show this button as an icon, with no label; `text` is
+	 * refused there, with a reason, and the icon stays. Themes with no quick
+	 * shop on their cards do not have this target. Cards of products sold by
+	 * subscription link to the product page instead, and are left alone.
+	 *
+	 * Cards that appear later — pagination, infinite scroll — need another
+	 * {@link CustomizationCommands.set}, as
+	 * {@link CustomizationCommands.set} describes.
+	 */
+	"product-grid-quick-shop-button": AllowedCustomizationOptions<"text">;
 	/**
 	 * The storefront's installments panel: the payments block of the product
 	 * page, which shows the instalment the product can be paid in and opens the
@@ -734,6 +773,11 @@ export type CustomizableElementValues = {
 	"add-to-cart-button": ReadableElementValues<
 		"text" | "fontColor" | "backgroundColor" | "borderRadius" | "disabled"
 	>;
+	/**
+	 * The label of the quick shop button of the first product card on screen
+	 * that has one; `""` where the theme shows the button as an icon.
+	 */
+	"product-grid-quick-shop-button": ReadableElementValues<"text">;
 	/** The product page's installments panel. */
 	"product-detail-installments": ReadableElementValues<"hidden">;
 	/** The instalment line of the first product card on screen. */
@@ -817,6 +861,8 @@ export type CustomizationProduct = Pick<ProductDetails, "id" | "name"> &
 export type CustomizationContext = {
 	/** The product the button adds: the product page's, or each card's. */
 	"add-to-cart-button": CustomizationProduct;
+	/** Each card's product. */
+	"product-grid-quick-shop-button": CustomizationProduct;
 	/** Each card's product. */
 	"product-grid-item-price": CustomizationProduct;
 	/** Each card's product. */
