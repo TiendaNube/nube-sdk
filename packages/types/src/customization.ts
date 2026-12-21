@@ -55,6 +55,21 @@ export type CustomizationOptions = {
 	 */
 	backgroundColor: string;
 	/**
+	 * A gradient painted over the element's
+	 * {@link CustomizationOptions.backgroundColor}, e.g.
+	 * `"linear-gradient(135deg, #f5efe6, #e6eef5)"`. Pass `"none"` to remove
+	 * the store's gradient, or `""` to hand the background back to the store.
+	 *
+	 * One `linear-gradient()` or `radial-gradient()` with two to eight colour
+	 * stops, in the notations {@link CustomizationOptions.fontColor} accepts
+	 * and positions in `%`. Anything else is refused, `url()`, several layers,
+	 * `var()` and `calc()` included.
+	 *
+	 * Also refused when the element's text would fall below 3:1 anywhere along
+	 * the gradient.
+	 */
+	backgroundGradient: string;
+	/**
 	 * The element's corner radius, applied as an inline style, e.g. `"40px"`
 	 * for a pill-shaped button or `"8px 8px 0 0"` per corner. Pass `""` to hand
 	 * the corners back to the theme.
@@ -93,7 +108,9 @@ export type CustomizationOptions = {
 	 *
 	 * Accepts the same notations as {@link CustomizationOptions.fontColor}.
 	 * Only the colour changes: the border's style still comes from the store,
-	 * so an element drawn without a border shows none.
+	 * so an element drawn without a border shows none — until it is given a
+	 * {@link CustomizationOptions.borderWidth}, on the targets that draw one
+	 * for it.
 	 */
 	borderColor: string;
 	/**
@@ -104,6 +121,10 @@ export type CustomizationOptions = {
 	 * One to four non-negative lengths in `px`, `rem` or `em`, or `0`.
 	 * Anything else is refused, `var()` and `calc()` included, for the reason
 	 * {@link CustomizationOptions.borderRadius} is.
+	 *
+	 * On {@link Customization."checkout-main-content"} and
+	 * {@link Customization."checkout-order-summary"}, which the Checkout draws
+	 * without a border, a width also draws the border, as a solid line.
 	 */
 	borderWidth: string;
 	/**
@@ -541,12 +562,24 @@ export type Customization = {
 	 * ({@link Customization."checkout-main-content"} and
 	 * {@link Customization."checkout-order-summary"}).
 	 *
-	 * The page's text has to stay readable on the new colour, so a colour
-	 * leaving it below 3:1 is refused with the ratio measured. `""` or
+	 * A gradient goes in `backgroundGradient`, alone or over a colour:
+	 *
+	 * ```ts
+	 * customization.set("checkout-background", {
+	 *   backgroundColor: "#f5efe6",
+	 *   backgroundGradient: "linear-gradient(135deg, #f5efe6, #e6eef5)",
+	 * });
+	 * ```
+	 *
+	 * The page's text has to stay readable on the new background, so a colour
+	 * leaving it below 3:1 is refused with the ratio measured, and so is a
+	 * gradient that does anywhere along it. `""` or
 	 * {@link CustomizationCommands.reset} hands the background back to the
 	 * Checkout.
 	 */
-	"checkout-background": AllowedCustomizationOptions<"backgroundColor">;
+	"checkout-background": AllowedCustomizationOptions<
+		"backgroundColor" | "backgroundGradient"
+	>;
 	/**
 	 * The checkout's main column — the step indicator and the form of the
 	 * current step (contact, shipping, payment). On desktop it sits beside
@@ -556,6 +589,8 @@ export type Customization = {
 	 * customization.set("checkout-main-content", {
 	 *   backgroundColor: "#ffffff",
 	 *   padding: "24px",
+	 *   borderColor: "#d0d5dd",
+	 *   borderWidth: "1px",
 	 *   borderRadius: "16px",
 	 *   boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
 	 * });
@@ -565,11 +600,20 @@ export type Customization = {
 	 * the checkout's look. `backgroundColor` is refused when the column's text
 	 * would fall below 3:1 against it.
 	 *
+	 * The Checkout draws the column without a border, so `borderWidth` is what
+	 * draws one, as a solid line, and `borderColor` alone shows nothing. Send
+	 * the two together to choose the border's colour.
+	 *
 	 * Only present in the checkout; on the storefront the call resolves with
 	 * `not_found`.
 	 */
 	"checkout-main-content": AllowedCustomizationOptions<
-		"backgroundColor" | "padding" | "borderRadius" | "boxShadow"
+		| "backgroundColor"
+		| "padding"
+		| "borderColor"
+		| "borderWidth"
+		| "borderRadius"
+		| "boxShadow"
 	>;
 	/**
 	 * The checkout's order summary — the line items, subtotal, shipping, total
@@ -584,7 +628,12 @@ export type Customization = {
 	 * `not_found`.
 	 */
 	"checkout-order-summary": AllowedCustomizationOptions<
-		"backgroundColor" | "padding" | "borderRadius" | "boxShadow"
+		| "backgroundColor"
+		| "padding"
+		| "borderColor"
+		| "borderWidth"
+		| "borderRadius"
+		| "boxShadow"
 	>;
 	/**
 	 * The text fields of the checkout's forms — contact, shipping and billing
@@ -667,6 +716,14 @@ export type CustomizationElementValues = {
 	 * a font colour derived from it can be checked before calling `set`.
 	 */
 	backgroundColor: string;
+	/**
+	 * The gradient painted as the element's own background, as the browser
+	 * writes it, e.g.
+	 * `"linear-gradient(135deg, rgb(245, 239, 230), rgb(230, 238, 245))"`, or
+	 * `"none"` when it paints none. Either can be passed back to `set` as is,
+	 * unless the store's gradient is of a kind `set` refuses.
+	 */
+	backgroundGradient: string;
 	/** The element's corner radius, e.g. `"40px"` for a pill-shaped button. */
 	borderRadius: string;
 	/** The colour of the element's border, as `rgb()` or `rgba()`. */
@@ -768,14 +825,26 @@ export type CustomizableElementValues = {
 	 * The background of the checkout page, as the shopper sees it: the
 	 * page's own, or the default white when the Checkout paints none.
 	 */
-	"checkout-background": ReadableElementValues<"backgroundColor">;
+	"checkout-background": ReadableElementValues<
+		"backgroundColor" | "backgroundGradient"
+	>;
 	/** The checkout's main column. */
 	"checkout-main-content": ReadableElementValues<
-		"backgroundColor" | "padding" | "borderRadius" | "boxShadow"
+		| "backgroundColor"
+		| "padding"
+		| "borderColor"
+		| "borderWidth"
+		| "borderRadius"
+		| "boxShadow"
 	>;
 	/** The checkout's order summary. */
 	"checkout-order-summary": ReadableElementValues<
-		"backgroundColor" | "padding" | "borderRadius" | "boxShadow"
+		| "backgroundColor"
+		| "padding"
+		| "borderColor"
+		| "borderWidth"
+		| "borderRadius"
+		| "boxShadow"
 	>;
 	/** The first text field of the checkout's forms on screen. */
 	"checkout-form-input": ReadableElementValues<
