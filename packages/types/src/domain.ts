@@ -509,7 +509,9 @@ export type Store = {
 type FixedProductListSectionName =
 	| "featured_products"
 	| "new_products"
-	| "sale_products";
+	| "sale_products"
+	| "best_seller_products"
+	| "promotion_products";
 type ProductSpecificProductListSectionName =
 	| "alternative_products"
 	| "complementary_products"
