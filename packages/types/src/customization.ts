@@ -506,6 +506,85 @@ export type Customization = {
 	 */
 	"cart-payment-promotions": AllowedCustomizationOptions<"hidden">;
 	/**
+	 * The delivery estimate of every shipping option listed by the product
+	 * page's shipping calculator — the line under each option's name, such as
+	 * "Arrives Friday 13/11".
+	 *
+	 * An app whose products ship later than the store estimates — pre-orders,
+	 * made-to-order items — strikes the estimate through, or hides it, and
+	 * renders its own date in a slot such as
+	 * `after_product_detail_shipping_options`:
+	 *
+	 * ```ts
+	 * customization.set("product-detail-shipping-estimate", {
+	 *   textDecoration: "line-through",
+	 * });
+	 * ```
+	 *
+	 * With options, every option listed is customized alike. The store renders
+	 * the list again on every calculation — a new zipcode, another variant —
+	 * and the estimates of the new list are customized as they appear, so it
+	 * does not need re-applying.
+	 *
+	 * Refused when `textDecoration` is not one of its keywords, or `hidden`
+	 * not one of its modes. Before the shopper has calculated shipping there
+	 * is no list, and the call resolves with `not_found`; so it does on an
+	 * option that shows no estimate, and on a few older themes.
+	 *
+	 * Independent of {@link Customization."cart-shipping-estimate"}.
+	 */
+	"product-detail-shipping-estimate": AllowedCustomizationOptions<
+		"textDecoration" | "hidden"
+	>;
+	/**
+	 * The delivery estimate of every shipping option listed by the cart's
+	 * shipping calculator, in the cart drawer and on the cart page — the
+	 * counterpart of {@link Customization."product-detail-shipping-estimate"},
+	 * with the same options:
+	 *
+	 * ```ts
+	 * customization.set("cart-shipping-estimate", {
+	 *   textDecoration: "line-through",
+	 * });
+	 * ```
+	 *
+	 * The store renders the list again whenever shipping is calculated, and
+	 * the estimates of the new list are customized as they appear, so it does
+	 * not need re-applying. It applies to the whole list: an app that only
+	 * means it for carts holding certain products checks the cart before
+	 * calling `set`, and calls `reset` once they are gone.
+	 *
+	 * Refused when `textDecoration` is not one of its keywords, or `hidden`
+	 * not one of its modes. Before the shopper has calculated shipping there
+	 * is no list, and the call resolves with `not_found`; so it does on an
+	 * option that shows no estimate, and on a few older themes.
+	 */
+	"cart-shipping-estimate": AllowedCustomizationOptions<
+		"textDecoration" | "hidden"
+	>;
+	/**
+	 * The product page's shipping calculator, whole: the zipcode field, its
+	 * button and the list of shipping options with their costs and estimates.
+	 *
+	 * An app selling products the store's shipping rates do not describe hides
+	 * it and explains its own delivery terms in a slot:
+	 *
+	 * ```ts
+	 * customization.set("product-detail-shipping-calculator", {
+	 *   hidden: "always",
+	 * });
+	 * ```
+	 *
+	 * Selecting a variant does not undo it. Hiding the calculator changes
+	 * nothing about the shipping the shopper is offered in the cart and at
+	 * checkout. To keep the calculator and only invalidate its dates, use
+	 * {@link Customization."product-detail-shipping-estimate"} instead.
+	 *
+	 * Refused when `hidden` is not one of its modes. Resolves with `not_found`
+	 * when the store does not show the calculator on the product page.
+	 */
+	"product-detail-shipping-calculator": AllowedCustomizationOptions<"hidden">;
+	/**
 	 * The description of every shipping method in the checkout — the line
 	 * under each method's name, such as the delivery estimate
 	 * ("Arrives Friday 13/11").
@@ -762,6 +841,14 @@ export type CustomizableElementValues = {
 	"product-grid-payment-promotions": ReadableElementValues<"hidden">;
 	/** The payment promotion line under the cart's total. */
 	"cart-payment-promotions": ReadableElementValues<"hidden">;
+	/** The delivery estimate of the first shipping option on the product page. */
+	"product-detail-shipping-estimate": ReadableElementValues<
+		"textDecoration" | "hidden"
+	>;
+	/** The delivery estimate of the first shipping option in the cart. */
+	"cart-shipping-estimate": ReadableElementValues<"textDecoration" | "hidden">;
+	/** The product page's shipping calculator. */
+	"product-detail-shipping-calculator": ReadableElementValues<"hidden">;
 	/** The description of the first shipping method on screen, in the checkout. */
 	"checkout-shipping-method-description": ReadableElementValues<"textDecoration">;
 	/**
