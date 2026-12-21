@@ -84,6 +84,10 @@ export const highlightComponents = (
 	// Always clear the previous overlay so repeated hovers never stack or
 	// leave a stale highlight behind.
 	document.getElementById(OVERLAY_ID)?.remove();
+	// A slot overlay follows the page as it scrolls; stop that with it.
+	const page = window as { __nubeDevtoolsHighlight?: AbortController };
+	page.__nubeDevtoolsHighlight?.abort();
+	page.__nubeDevtoolsHighlight = undefined;
 	if (ids.length === 0) return true;
 
 	const picked: Element[] = [];

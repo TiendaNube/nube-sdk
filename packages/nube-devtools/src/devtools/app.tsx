@@ -30,6 +30,7 @@ import { LocalModePage } from "./pages/local-mode";
 import { Logs } from "./pages/logs";
 import { Performance } from "./pages/performance";
 import { SettingsPage } from "./pages/settings";
+import { Slots } from "./pages/slots";
 import { State } from "./pages/state";
 import { Storages } from "./pages/storages";
 import { SvgConverter } from "./pages/svg-converter";
@@ -38,6 +39,7 @@ const PAGE_COMPONENTS = {
 	[PAGES.APPS]: Apps,
 	[PAGES.LOCAL_MODE]: LocalModePage,
 	[PAGES.COMPONENTS]: Components,
+	[PAGES.SLOTS]: Slots,
 	[PAGES.LOGS]: Logs,
 	[PAGES.EVENTS]: Events,
 	[PAGES.STORAGES]: Storages,
