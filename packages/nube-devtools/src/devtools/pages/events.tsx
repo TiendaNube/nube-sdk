@@ -30,6 +30,7 @@ import Layout from "@/devtools/components/layout";
 import { PanelDirectionToggle } from "@/devtools/components/panel-direction-toggle";
 import { SearchInput } from "@/devtools/components/search-input";
 import { usePanelDirection } from "@/hooks/use-panel-direction";
+import { track } from "@/utils/analytics";
 import { getModifiedPaths } from "@/utils/json-diff";
 import { ChartNoAxesGanttIcon, InfoIcon, TrashIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -212,14 +213,17 @@ export function Events() {
 
 	const handleAddToFilter = (field: EventCellField, value: string) => {
 		setSearch(addToFilter(search, field, value));
+		track("events_filter_add", { field });
 	};
 
 	const handleClearList = () => {
 		setSelectedEvent(null);
 		clearEvents();
+		track("events_clear");
 	};
 
 	const handleReplayEvent = (record: NubeSDKEventData) => {
+		track("event_replay");
 		chrome.runtime.sendMessage(
 			{
 				action: "nube-devtools-replay-event",

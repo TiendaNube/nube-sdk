@@ -6,6 +6,7 @@ import { useDevToolsTheme } from "@/contexts/devtools-theme-context";
 import Layout from "@/devtools/components/layout";
 import { useDynamicWidth } from "@/devtools/hooks";
 import { convertSvgToNubeSDK, copyToClipboard, downloadFile } from "@/utils";
+import { track } from "@/utils/analytics";
 import { CodeXmlIcon, CopyIcon, DownloadIcon } from "lucide-react";
 import { useState } from "react";
 import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
@@ -28,6 +29,8 @@ export function SvgConverter() {
 	const handleSvgConversion = (svgString: string) => {
 		try {
 			const convertedCode = convertSvgToNubeSDK(svgString);
+			// Once per pasted SVG, not on every keystroke that follows.
+			if (convertedCode && !outputCode) track("svg_convert");
 			setOutputCode(convertedCode);
 		} catch (error) {
 			toast.error("Conversion Error", {
@@ -37,6 +40,7 @@ export function SvgConverter() {
 	};
 
 	const handleCopy = async () => {
+		track("svg_copy");
 		try {
 			await copyToClipboard(
 				outputCode,
@@ -49,6 +53,7 @@ export function SvgConverter() {
 	};
 
 	const handleDownload = () => {
+		track("svg_download");
 		downloadFile(outputCode, "SvgComponent.tsx", (message) =>
 			toast.success("Download started", { description: message }),
 		);

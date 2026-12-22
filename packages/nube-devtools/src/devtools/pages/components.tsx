@@ -22,6 +22,7 @@ import { PanelDirectionToggle } from "@/devtools/components/panel-direction-togg
 import { SearchInput } from "@/devtools/components/search-input";
 import { UpdatedAt } from "@/devtools/components/updated-at";
 import { usePanelDirection } from "@/hooks/use-panel-direction";
+import { track } from "@/utils/analytics";
 import {
 	type ComponentNode,
 	PAGE_VIEW,
@@ -217,6 +218,7 @@ export function Components() {
 							className="h-6 w-6"
 							title="Refresh the components"
 							onClick={async () => {
+								track("components_refresh");
 								if (await refresh()) toast.success("Components refreshed");
 								else toast.error("Could not read the page's components");
 							}}
@@ -290,8 +292,10 @@ export function Components() {
 							className="h-4 w-7 [&>span]:size-3 [&>span]:data-[state=checked]:translate-x-3"
 							checked={showSlots}
 							onCheckedChange={async (checked) => {
-								if (await writeShowSlots(checked)) setShowSlots(checked);
-								else toast.error("Could not change the page's slots display");
+								if (await writeShowSlots(checked)) {
+									setShowSlots(checked);
+									track("components_show_slots_toggle", { enabled: checked });
+								} else toast.error("Could not change the page's slots display");
 							}}
 						/>
 						Show slots
@@ -575,11 +579,13 @@ function ComponentDetail({
 	const hasProps = Object.keys(node.props).length > 0;
 
 	const handleScroll = async () => {
+		track("component_scroll_to");
 		const found = await scrollToPageComponent(domIdsOf(node));
 		if (!found) toast.error("It is not rendered on the page right now");
 	};
 
 	const handleInspect = async () => {
+		track("component_inspect");
 		const found = await inspectPageComponent(domIdsOf(node));
 		if (!found) toast.error("It is not rendered on the page right now");
 	};

@@ -22,6 +22,7 @@ import {
 	useScriptStatuses,
 } from "@/devtools/hooks";
 import { usePanelDirection } from "@/hooks/use-panel-direction";
+import { track } from "@/utils/analytics";
 import { Loader2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -62,6 +63,11 @@ export function Apps() {
 	const isAppOnline = (app: NubeSDKEvent) =>
 		scriptStatuses[app.data.script] === "online" && !isBlocked(app.data.id);
 
+	const handleRefresh = () => {
+		track("apps_refresh");
+		return refresh();
+	};
+
 	const filteredApps = useMemo(() => {
 		const query = filter.trim().toLowerCase();
 		if (!query) return allApps;
@@ -83,7 +89,7 @@ export function Apps() {
 					total={allApps.length}
 					online={onlineCount}
 					isRefreshing={isRefreshing}
-					onRefresh={refresh}
+					onRefresh={handleRefresh}
 				/>
 				<div className="flex items-center gap-1 px-1.5 py-1 border-b shrink-0">
 					<div className="flex items-center flex-1 min-w-0 max-w-xs">
@@ -110,7 +116,7 @@ export function Apps() {
 						<EmptyState
 							text="No apps found"
 							buttonText={isRefreshing ? "Refreshing..." : "Refresh apps"}
-							onButtonClick={refresh}
+							onButtonClick={handleRefresh}
 							isLoading={isRefreshing}
 						/>
 					) : (
@@ -148,9 +154,10 @@ export function Apps() {
 										}
 										isBlocked={isBlocked(selectedApp.data.id)}
 										rendering={rendering[selectedApp.data.id]}
-										onBlockedChange={(blocked) =>
-											setBlocked(selectedApp.data, blocked)
-										}
+										onBlockedChange={(blocked) => {
+											track("app_block_toggle", { enabled: blocked });
+											setBlocked(selectedApp.data, blocked);
+										}}
 									/>
 								) : (
 									<AppDetailEmpty />

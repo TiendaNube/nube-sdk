@@ -30,6 +30,7 @@ import {
 } from "@/hooks/use-change-highlight";
 import { usePanelDirection } from "@/hooks/use-panel-direction";
 import type { PageStorageType } from "@/utils";
+import { track } from "@/utils/analytics";
 import { unwrapStorageValue, wrapStorageValue } from "@/utils/storage-value";
 import { DatabaseIcon, FilterIcon, InfoIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -502,6 +503,7 @@ function RecordDetail({ record, onSave, onRemove }: RecordDetailProps) {
 		try {
 			const saved = await onSave(record, wrapped.raw);
 			if (saved) {
+				track("storage_entry_save", { storage: record.type });
 				toast.success(`${record.key} updated`);
 			} else {
 				toast.error(`Could not write ${record.key} to ${record.type}`);
@@ -514,6 +516,7 @@ function RecordDetail({ record, onSave, onRemove }: RecordDetailProps) {
 	const handleRemove = async () => {
 		const removed = await onRemove(record);
 		if (removed) {
+			track("storage_entry_remove", { storage: record.type });
 			toast.success(`${record.key} removed`);
 		} else {
 			toast.error(`Could not remove ${record.key} from ${record.type}`);

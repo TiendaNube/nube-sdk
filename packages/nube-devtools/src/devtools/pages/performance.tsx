@@ -23,6 +23,7 @@ import { PanelDirectionToggle } from "@/devtools/components/panel-direction-togg
 import { formatAbsoluteDateTime } from "@/devtools/components/relative-time";
 import { SearchInput } from "@/devtools/components/search-input";
 import { usePanelDirection } from "@/hooks/use-panel-direction";
+import { track } from "@/utils/analytics";
 import { downloadFile } from "@/utils/file-utils";
 import {
 	ASYNC_BUDGET,
@@ -152,6 +153,7 @@ export function Performance() {
 		// The app may not come back, and its option goes with the entries.
 		setAppFilter(ALL);
 		clearEntries();
+		track("performance_clear");
 	};
 
 	const handleExport = () => {
@@ -165,6 +167,7 @@ export function Performance() {
 			`nube-performance-${Date.now()}.json`,
 			(message) => toast.success(message),
 		);
+		track("performance_export");
 	};
 
 	const dismissBanner = () => {

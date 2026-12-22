@@ -6,7 +6,12 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Switch } from "@/components/ui/switch";
 import Layout from "@/devtools/components/layout";
 import { useDevToolsSettings } from "@/hooks/use-devtools-settings";
-import { changesPageLoad, isValidSdkUrl } from "@/utils/settings";
+import { track } from "@/utils/analytics";
+import {
+	type DevToolsSettings,
+	changesPageLoad,
+	isValidSdkUrl,
+} from "@/utils/settings";
 import { RotateCw, SettingsIcon } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -64,6 +69,18 @@ const SettingsGroup = ({
 	</section>
 );
 
+/** Reports the switches that changed, never the SDK URL itself. */
+function trackSettingChanges(
+	before: DevToolsSettings,
+	after: DevToolsSettings,
+) {
+	for (const setting of ["forceSdkFromUrl", "forceSdkAutoSlots"] as const) {
+		if (before[setting] !== after[setting]) {
+			track("setting_change", { setting, enabled: after[setting] });
+		}
+	}
+}
+
 export function SettingsPage() {
 	const { settings, update } = useDevToolsSettings();
 	const [sdkUrl, setSdkUrl] = useState("");
@@ -80,6 +97,7 @@ export function SettingsPage() {
 		const before = settings;
 		update(changes)
 			.then((after) => {
+				if (before) trackSettingChanges(before, after);
 				if (before && changesPageLoad(before, after)) {
 					chrome.devtools.inspectedWindow.reload();
 				}

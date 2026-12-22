@@ -24,6 +24,7 @@ import { PanelDirectionToggle } from "@/devtools/components/panel-direction-togg
 import { formatAbsoluteDateTime } from "@/devtools/components/relative-time";
 import { SearchInput } from "@/devtools/components/search-input";
 import { usePanelDirection } from "@/hooks/use-panel-direction";
+import { track } from "@/utils/analytics";
 import { copyToClipboard, downloadFile } from "@/utils/file-utils";
 import {
 	CopyIcon,
@@ -187,6 +188,7 @@ export function Logs() {
 	const handleClear = () => {
 		setSelectedSeq(null);
 		clearLogs();
+		track("logs_clear");
 	};
 
 	const handleExport = () => {
@@ -199,6 +201,7 @@ export function Logs() {
 			`nube-logs-${Date.now()}.json`,
 			(message) => toast.success(message),
 		);
+		track("logs_export");
 	};
 
 	return (
@@ -655,6 +658,7 @@ function LogDetail({ log }: { log: LogEntry | null }) {
 	}
 
 	const handleCopy = () => {
+		track("log_copy");
 		copyToClipboard(
 			logText(log),
 			() => toast.success("Log copied to clipboard"),

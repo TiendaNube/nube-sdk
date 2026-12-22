@@ -22,6 +22,7 @@ import {
 	getPageStorage,
 	setPageStorage,
 } from "@/utils";
+import { track } from "@/utils/analytics";
 import {
 	AUTO_SLOTS_STORAGE_KEY,
 	AUTO_SLOT_PICKS,
@@ -246,6 +247,7 @@ export function AutoSlotsPage() {
 			return;
 		}
 		setSaved(stored);
+		track("auto_slots_save", { enabled });
 		chrome.devtools.inspectedWindow.reload();
 	};
 
@@ -256,6 +258,7 @@ export function AutoSlotsPage() {
 		});
 
 	const handleExport = () => {
+		track("auto_slots_export");
 		downloadFile(
 			overridesScript(),
 			overridesScriptFilename(pageInfo.host),
@@ -264,6 +267,7 @@ export function AutoSlotsPage() {
 	};
 
 	const handleCopy = async () => {
+		track("auto_slots_copy");
 		try {
 			await copyToClipboard(
 				overridesScript(),
@@ -291,6 +295,7 @@ export function AutoSlotsPage() {
 			return;
 		}
 		setEntries(overridesToEntries(overrides));
+		track("auto_slots_import");
 		toast.success("Imported", { description: `${file.name} is ready to save` });
 	};
 
