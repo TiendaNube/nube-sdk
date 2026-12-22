@@ -4,6 +4,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useNubeSDKEventsContext } from "@/contexts/nube-sdk-events-context";
 import { JsonViewer } from "@/devtools/components/json-viewer";
 import { UpdatedAt } from "@/devtools/components/updated-at";
+import { track } from "@/utils/analytics";
 import { getModifiedPaths } from "@/utils/json-diff";
 import type { NubeSDKState } from "@tiendanube/nube-sdk-types";
 import { BracesIcon, RefreshCwIcon } from "lucide-react";
@@ -80,7 +81,10 @@ export function State() {
 							size="icon"
 							className="h-6 w-6"
 							title="Refresh the state"
-							onClick={fetchState}
+							onClick={() => {
+								track("state_refresh");
+								fetchState();
+							}}
 							disabled={loading}
 						>
 							<RefreshCwIcon

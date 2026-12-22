@@ -1,6 +1,7 @@
 import { CopyableValue } from "@/components/copyable-value";
 import { Button } from "@/components/ui/button";
 import type { NubeSDKEvent } from "@/contexts/nube-sdk-apps-context";
+import { track } from "@/utils/analytics";
 import type { AppRendering } from "@/utils/app-rendering";
 import { stopLocalModeApp } from "@/utils/local-mode";
 import {
@@ -139,7 +140,10 @@ export function AppDetailPanel({
 					{isLocalMode ? (
 						<div className="p-3">
 							<Button
-								onClick={() => void stopLocalModeApp()}
+								onClick={() => {
+									track("local_mode_stop");
+									void stopLocalModeApp();
+								}}
 								variant="destructive"
 								className="w-full text-xs font-medium cursor-pointer"
 								size="sm"

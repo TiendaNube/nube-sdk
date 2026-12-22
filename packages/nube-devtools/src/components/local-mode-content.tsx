@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getPageSessionStorage, setPageSessionStorage } from "@/utils";
+import { track } from "@/utils/analytics";
 import { markStoredAsDisconnected } from "@/utils/local-mode";
 import {
 	type StoredApplicationServerData,
@@ -351,6 +352,10 @@ export function LocalModeContent({ apps: appsProp }: LocalModeContentProps) {
 		setAppUrls(scriptUrls);
 		setRunningScriptCount(scriptUrls.length);
 
+		track("local_mode_start", {
+			mode: selectedTab,
+			script_count: scriptUrls.length,
+		});
 		setIsConnecting(true);
 		setAppId(resolvedAppId);
 		setStatus("connecting");
@@ -379,6 +384,7 @@ export function LocalModeContent({ apps: appsProp }: LocalModeContentProps) {
 	};
 
 	const handleStop = async () => {
+		track("local_mode_stop");
 		cancelPolling();
 		await markStoredAsDisconnected();
 

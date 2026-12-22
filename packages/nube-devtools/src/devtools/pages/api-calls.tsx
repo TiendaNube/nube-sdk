@@ -25,6 +25,7 @@ import { formatAbsoluteDateTime } from "@/devtools/components/relative-time";
 import { SearchInput } from "@/devtools/components/search-input";
 import { useChangeHighlight } from "@/hooks/use-change-highlight";
 import { usePanelDirection } from "@/hooks/use-panel-direction";
+import { track } from "@/utils/analytics";
 import {
 	ArrowRightLeftIcon,
 	FilterIcon,
@@ -175,6 +176,7 @@ export function ApiCalls() {
 	const handleClear = () => {
 		setSelectedId(null);
 		clearRecords();
+		track("api_calls_clear");
 	};
 
 	return (
