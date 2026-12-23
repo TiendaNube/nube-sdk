@@ -225,6 +225,7 @@ export const CHECKOUT_UI_SLOT = {
  * @property {"after_account_order_items"} AFTER_ACCOUNT_ORDER_ITEMS - After the item list on the account order detail page.
  * @property {"before_account_content"} BEFORE_ACCOUNT_CONTENT - At the start of the content area on the account pages, below the page title.
  * @property {"after_account_content"} AFTER_ACCOUNT_CONTENT - At the end of the content area on the account pages.
+ * @property {"after_search_form"} AFTER_SEARCH_FORM - Right below the search input of the storefront.
  * @property {...typeof COMMON_UI_SLOT} - Includes all common UI slots.
  */
 export const STOREFRONT_UI_SLOT = {
@@ -348,6 +349,7 @@ export const STOREFRONT_UI_SLOT = {
 	AFTER_ACCOUNT_ORDER_ITEMS: "after_account_order_items",
 	BEFORE_ACCOUNT_CONTENT: "before_account_content",
 	AFTER_ACCOUNT_CONTENT: "after_account_content",
+	AFTER_SEARCH_FORM: "after_search_form",
 } as const;
 
 /**
