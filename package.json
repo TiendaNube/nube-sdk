@@ -13,7 +13,8 @@
     "packages/snippet",
     "packages/create-nube-app",
     "packages/nube-devtools",
-    "packages/helper"
+    "packages/helper",
+    "packages/signals"
   ],
   "author": "Nuvemshop / Tiendanube",
   "license": "MIT",
@@ -29,5 +30,8 @@
   },
   "dependencies": {
     "@biomejs/biome": "1.8.3"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
   }
 }

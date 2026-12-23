@@ -11,6 +11,17 @@ import type {
 	NubeComponentBoxProps,
 	NubeComponentButton,
 	NubeComponentButtonProps,
+	NubeComponentCarouselIndicator,
+	NubeComponentCarouselIndicatorGroup,
+	NubeComponentCarouselIndicatorProps,
+	NubeComponentCarouselItem,
+	NubeComponentCarouselItemGroup,
+	NubeComponentCarouselNextTrigger,
+	NubeComponentCarouselPartProps,
+	NubeComponentCarouselPrevTrigger,
+	NubeComponentCarouselRoot,
+	NubeComponentCarouselRootProps,
+	NubeComponentCarouselTriggerProps,
 	NubeComponentCheckbox,
 	NubeComponentCheckboxProps,
 	NubeComponentCircle,
@@ -77,6 +88,12 @@ import type {
 	NubeComponentMarkdownProps,
 	NubeComponentMask,
 	NubeComponentMaskProps,
+	NubeComponentMatchDefault,
+	NubeComponentMatchDefaultProps,
+	NubeComponentMatchValue,
+	NubeComponentMatchValueProps,
+	NubeComponentMatchWhen,
+	NubeComponentMatchWhenProps,
 	NubeComponentNumberField,
 	NubeComponentNumberFieldProps,
 	NubeComponentPath,
@@ -103,6 +120,8 @@ import type {
 	NubeComponentRowProps,
 	NubeComponentSelect,
 	NubeComponentSelectProps,
+	NubeComponentShow,
+	NubeComponentShowProps,
 	NubeComponentSideScroll,
 	NubeComponentSideScrollProps,
 	NubeComponentStop,
@@ -142,6 +161,12 @@ import type {
 	NubeComponentToastTitleProps,
 	NubeComponentUse,
 	NubeComponentUseProps,
+	NubeComponentVideoIndicator,
+	NubeComponentVideoIndicatorProps,
+	NubeComponentVideoMuteButton,
+	NubeComponentVideoMuteButtonProps,
+	NubeComponentVideoPlayButton,
+	NubeComponentVideoPlayButtonProps,
 	NubeComponentVideoPlayer,
 	NubeComponentVideoPlayerProps,
 	NubeComponentVideoRoot,
@@ -150,6 +175,7 @@ import type {
 	NubeComponentVideoStoriesProps,
 	NubeComponentVideoYouTube,
 	NubeComponentVideoYouTubeProps,
+	NubeConditionValue,
 } from "@tiendanube/nube-sdk-types";
 import {
 	accordionContent,
@@ -158,6 +184,13 @@ import {
 	accordionRoot,
 	box,
 	button,
+	carouselIndicator,
+	carouselIndicatorGroup,
+	carouselItem,
+	carouselItemGroup,
+	carouselNextTrigger,
+	carouselPrevTrigger,
+	carouselRoot,
 	checkbox,
 	column,
 	field,
@@ -178,6 +211,9 @@ import {
 	image,
 	link,
 	markdown,
+	matchDefault,
+	matchValue,
+	matchWhen,
 	numberfield,
 	popoverButton,
 	popoverContent,
@@ -185,6 +221,7 @@ import {
 	progress,
 	row,
 	select,
+	show,
 	sideScroll,
 	svgCircle,
 	svgClipPath,
@@ -223,6 +260,9 @@ import {
 	toastDescription,
 	toastRoot,
 	toastTitle,
+	videoIndicator,
+	videoMuteButton,
+	videoPlayButton,
 	videoPlayer,
 	videoRoot,
 	videoStories,
@@ -527,16 +567,70 @@ function VideoYouTube(
 }
 
 /**
+ * Creates a `Video.PlayButton` component.
+ *
+ * `Video.PlayButton` toggles play/pause on the player of the surrounding
+ * `Video.Root`. The click acts on the player directly, so playback can start
+ * with sound without the native controls.
+ *
+ * @param props - The properties for configuring the play button component.
+ * @returns A `NubeComponentVideoPlayButton` object representing the play button component.
+ */
+function VideoPlayButton(
+	props: NubeComponentVideoPlayButtonProps,
+): NubeComponentVideoPlayButton {
+	return videoPlayButton(props);
+}
+
+/**
+ * Creates a `Video.MuteButton` component.
+ *
+ * `Video.MuteButton` toggles mute on the player of the surrounding
+ * `Video.Root`. The click acts on the player directly, so an autoplaying
+ * (always muted) video can be unmuted without pausing.
+ *
+ * @param props - The properties for configuring the mute button component.
+ * @returns A `NubeComponentVideoMuteButton` object representing the mute button component.
+ */
+function VideoMuteButton(
+	props: NubeComponentVideoMuteButtonProps,
+): NubeComponentVideoMuteButton {
+	return videoMuteButton(props);
+}
+
+/**
+ * Creates a `Video.Indicator` component.
+ *
+ * `Video.Indicator` renders its children only while the player of the
+ * surrounding `Video.Root` is in `state`. Inside a `Video.PlayButton` or
+ * `Video.MuteButton`, it swaps the button's content per state.
+ *
+ * @param props - The properties for configuring the indicator component.
+ * @returns A `NubeComponentVideoIndicator` object representing the indicator component.
+ */
+function VideoIndicator(
+	props: NubeComponentVideoIndicatorProps,
+): NubeComponentVideoIndicator {
+	return videoIndicator(props);
+}
+
+/**
  * Compound `Video` component.
  *
  * - `Video.Root` — wrapper owning layout, playback modifiers and events.
  * - `Video.Player` — the self-hosted source (MP4 / HLS / DASH).
  * - `Video.YouTube` — a YouTube embed via the official IFrame Player API.
+ * - `Video.PlayButton` — a custom play/pause button over the video.
+ * - `Video.MuteButton` — a custom mute button over the video.
+ * - `Video.Indicator` — content shown only in a given playback state.
  */
 export const Video = {
 	Root: VideoRoot,
 	Player: VideoPlayer,
 	YouTube: VideoYouTube,
+	PlayButton: VideoPlayButton,
+	MuteButton: VideoMuteButton,
+	Indicator: VideoIndicator,
 };
 
 /**
@@ -544,7 +638,8 @@ export const Video = {
  *
  * `VideoStories` is a vertical, stories-style player for a sequence of
  * self-hosted videos (Instagram/WhatsApp-style). It renders inline as a compact
- * 9:16 card; and can be expanded to a fullscreen overlay. Events (`onOpen`,
+ * 9:16 card that can be expanded to a fullscreen overlay via its expand
+ * button. Events (`onOpen`,
  * `onClose`, `onChange`, `onComplete`, `onError`) are observe-only.
  *
  * @param props - The properties for configuring the video stories component.
@@ -657,6 +752,113 @@ export const Accordion = {
 	Item: AccordionItem,
 	Content: AccordionContent,
 	Header: AccordionHeader,
+};
+
+/**
+ * Creates a `Carousel.Root` component.
+ *
+ * A collection the app lays out and the SDK moves: native CSS scroll-snap
+ * handles swipe, inertia and snap, and the active item is exposed through
+ * `data-state` and CSS variables for `styled()`.
+ *
+ * @param props - The properties for configuring the carousel root component.
+ * @returns A `NubeComponentCarouselRoot` object.
+ */
+function CarouselRoot(
+	props: NubeComponentCarouselRootProps,
+): NubeComponentCarouselRoot {
+	return carouselRoot(props);
+}
+
+/**
+ * Creates a `Carousel.ItemGroup` component: the scroll container of the items.
+ *
+ * @param props - The properties for configuring the item group component.
+ * @returns A `NubeComponentCarouselItemGroup` object.
+ */
+function CarouselItemGroup(
+	props: NubeComponentCarouselPartProps,
+): NubeComponentCarouselItemGroup {
+	return carouselItemGroup(props);
+}
+
+/**
+ * Creates a `Carousel.Item` component: one slide.
+ *
+ * @param props - The properties for configuring the item component.
+ * @returns A `NubeComponentCarouselItem` object.
+ */
+function CarouselItem(
+	props: NubeComponentCarouselPartProps,
+): NubeComponentCarouselItem {
+	return carouselItem(props);
+}
+
+/**
+ * Creates a `Carousel.PrevTrigger` component: moves to the previous item.
+ *
+ * @param props - The properties for configuring the trigger component.
+ * @returns A `NubeComponentCarouselPrevTrigger` object.
+ */
+function CarouselPrevTrigger(
+	props: NubeComponentCarouselTriggerProps,
+): NubeComponentCarouselPrevTrigger {
+	return carouselPrevTrigger(props);
+}
+
+/**
+ * Creates a `Carousel.NextTrigger` component: moves to the next item.
+ *
+ * @param props - The properties for configuring the trigger component.
+ * @returns A `NubeComponentCarouselNextTrigger` object.
+ */
+function CarouselNextTrigger(
+	props: NubeComponentCarouselTriggerProps,
+): NubeComponentCarouselNextTrigger {
+	return carouselNextTrigger(props);
+}
+
+/**
+ * Creates a `Carousel.IndicatorGroup` component.
+ *
+ * @param props - The properties for configuring the indicator group component.
+ * @returns A `NubeComponentCarouselIndicatorGroup` object.
+ */
+function CarouselIndicatorGroup(
+	props: NubeComponentCarouselPartProps,
+): NubeComponentCarouselIndicatorGroup {
+	return carouselIndicatorGroup(props);
+}
+
+/**
+ * Creates a `Carousel.Indicator` component: jumps to item `index`.
+ *
+ * @param props - The properties for configuring the indicator component.
+ * @returns A `NubeComponentCarouselIndicator` object.
+ */
+function CarouselIndicator(
+	props: NubeComponentCarouselIndicatorProps,
+): NubeComponentCarouselIndicator {
+	return carouselIndicator(props);
+}
+
+/**
+ * Compound `Carousel` component (anatomy of Chakra UI / Ark UI).
+ *
+ * - `Carousel.Root` — owns orientation, layout knobs, snap, loop, index and events.
+ * - `Carousel.ItemGroup` — the scroll container.
+ * - `Carousel.Item` — one slide.
+ * - `Carousel.PrevTrigger` / `Carousel.NextTrigger` — step one item.
+ * - `Carousel.IndicatorGroup` / `Carousel.Indicator` — jump to an item.
+ */
+export const Carousel = {
+	Root: CarouselRoot,
+	ItemGroup: CarouselItemGroup,
+	Item: CarouselItem,
+	PrevTrigger: CarouselPrevTrigger,
+	NextTrigger: CarouselNextTrigger,
+	IndicatorGroup: CarouselIndicatorGroup,
+	Indicator: CarouselIndicator,
 };
 
 /**
@@ -1421,4 +1623,91 @@ export const Table = {
 	Cell: TableCell,
 	ColumnHeaderCell: TableColumnHeaderCell,
 	RowHeaderCell: TableRowHeaderCell,
+};
+
+/**
+ * Creates a `Show` component.
+ *
+ * Renders `children` while its condition matches the value of the `when`
+ * signal, and `fallback` otherwise. The platform swaps the branch when the
+ * signal changes, without rendering the slot again.
+ *
+ * Without an operator, `when` is a boolean signal and the condition is "the
+ * value is `true`". With one operator (`is`, `oneOf`, `gt`, `gte`, `lt`,
+ * `lte`, `startsWith`, `endsWith`, `includes` or `condition`), `when` is a
+ * signal of any primitive, and the operator is checked against its type.
+ *
+ * @example
+ * ```tsx
+ * import { or, startsWith } from "@tiendanube/nube-sdk-jsx/predicates";
+ *
+ * const isLoggedIn = signal(false);
+ * const score = signal(0);
+ * const cep = signal("");
+ *
+ * <Show when={isLoggedIn} fallback={<LoginButton />}><Dashboard /></Show>
+ * <Show when={score} gte={90}><Badge /></Show>
+ * <Show when={cep} condition={or(startsWith("01"), startsWith("02"))}>
+ *   <SameDayShipping />
+ * </Show>
+ * ```
+ *
+ * @param props - The properties for configuring the show component.
+ * @returns A `NubeComponentShow` object representing the show component.
+ */
+export function Show<T extends NubeConditionValue = boolean>(
+	props: NubeComponentShowProps<T>,
+): NubeComponentShow {
+	return show(props);
+}
+
+/**
+ * Renders the first `Match.When` whose operator matches the value of the `of`
+ * signal, or `Match.Default` when none does.
+ */
+function MatchValue(
+	props: NubeComponentMatchValueProps,
+): NubeComponentMatchValue {
+	return matchValue(props);
+}
+
+/**
+ * A branch of `Match.Value`. Takes exactly one operator: `is`, `oneOf`, `gt`,
+ * `gte`, `lt`, `lte`, `startsWith`, `endsWith`, `includes` or `condition`
+ * (built with the predicates of `@tiendanube/nube-sdk-jsx/predicates`).
+ */
+function MatchWhen(props: NubeComponentMatchWhenProps): NubeComponentMatchWhen {
+	return matchWhen(props);
+}
+
+/**
+ * The branch of `Match.Value` rendered when no `Match.When` matches.
+ */
+function MatchDefault(
+	props: NubeComponentMatchDefaultProps,
+): NubeComponentMatchDefault {
+	return matchDefault(props);
+}
+
+/**
+ * Renders one of several branches depending on the value of a signal. The
+ * platform swaps the branch when the signal changes, without rendering the
+ * slot again.
+ *
+ * @example
+ * ```tsx
+ * const status = signal<"idle" | "loading" | "error" | "timeout">("idle");
+ *
+ * <Match.Value of={status}>
+ *   <Match.When is="idle"><Idle /></Match.When>
+ *   <Match.When is="loading"><Spinner /></Match.When>
+ *   <Match.When oneOf={["error", "timeout"]}><ErrorView /></Match.When>
+ *   <Match.Default><Unknown /></Match.Default>
+ * </Match.Value>
+ * ```
+ */
+export const Match = {
+	Value: MatchValue,
+	When: MatchWhen,
+	Default: MatchDefault,
 };

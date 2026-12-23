@@ -48,7 +48,7 @@ nube.render("before_main_content", Greeting)
 
 All components from `@tiendanube/nube-sdk-jsx` are available as globals:
 
-`Box`, `Column`, `Row`, `Text`, `Button`, `Link`, `Image`, `Icon`, `Field`, `NumberField`, `Select`, `Checkbox`, `Textarea`, `Fragment`, `Progress`, `Iframe`, `Markdown`, `SideScroll`, `Accordion`, `Toast`, `Svg`
+`Box`, `Column`, `Row`, `Text`, `Button`, `Link`, `Image`, `Icon`, `Field`, `NumberField`, `Select`, `Checkbox`, `Textarea`, `Fragment`, `Progress`, `Iframe`, `Markdown`, `SideScroll`, `Accordion`, `Toast`, `Svg`, `Video`, `VideoStories`, `Carousel`, `Popover`, `Form`, `Table`, `Show`, `Match`
 
 ### UI Utilities
 

@@ -7,15 +7,19 @@ export type * from "./app-settings";
 export type * from "./checkout";
 export type * from "./customization";
 export type * from "./main";
+export type * from "./observer";
 export type * from "./domain";
 export type * from "./utility";
 export type * from "./components";
+export type * from "./conditions";
 export type * from "./domain";
 export type * from "./events";
 export type * from "./internal";
 export type * from "./main";
+export type * from "./signals";
 export type * from "./slots";
 export type * from "./storage";
+export type * from "./structured-data";
 export type * from "./utility";
 
 // Value exports

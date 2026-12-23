@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { exec } from "node:child_process";
+import { execFile } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -12,19 +12,23 @@ function formatProjectName(text: string): string {
 	return text.trim().toLowerCase().replace(/\s+/g, "-");
 }
 
-interface PkgInfo {
-	name: string;
-	version: string;
+const execFileAsync = promisify(execFile);
+
+const SUPPORTED_PKG_MANAGERS = ["npm", "yarn", "pnpm", "bun"] as const;
+type PkgManager = (typeof SUPPORTED_PKG_MANAGERS)[number];
+const DEFAULT_PKG_MANAGER: PkgManager = "npm";
+
+function isSupportedPkgManager(name: string): name is PkgManager {
+	return (SUPPORTED_PKG_MANAGERS as readonly string[]).includes(name);
 }
 
-function pkgFromUserAgent(userAgent: string | undefined): PkgInfo | undefined {
-	if (!userAgent) return undefined;
-	const pkgSpec = userAgent.split(" ")[0];
-	const pkgSpecArr = pkgSpec.split("/");
-	return {
-		name: pkgSpecArr[0],
-		version: pkgSpecArr[1],
-	};
+/**
+ * The user agent comes from the environment, so it is untrusted: only a known
+ * package manager name is ever returned, anything else falls back to npm.
+ */
+function pkgManagerFromUserAgent(userAgent: string | undefined): PkgManager {
+	const name = userAgent?.split(" ")[0]?.split("/")[0] ?? "";
+	return isSupportedPkgManager(name) ? name : DEFAULT_PKG_MANAGER;
 }
 
 function isEmpty(path: string) {
@@ -32,7 +36,7 @@ function isEmpty(path: string) {
 	return files.length === 0 || (files.length === 1 && files[0] === ".git");
 }
 
-function handleInstallError(projectName: string, pkgManager: string): void {
+function handleInstallError(projectName: string, pkgManager: PkgManager): void {
 	let message = "Try run:\n";
 	message += `\n  cd ${projectName}`;
 	switch (pkgManager) {
@@ -47,18 +51,25 @@ function handleInstallError(projectName: string, pkgManager: string): void {
 	prompts.outro(message);
 }
 
+async function runInstall(pkgManager: PkgManager, cwd: string): Promise<void> {
+	if (process.platform === "win32") {
+		// npm, yarn and pnpm are .cmd shims on Windows, which Node refuses to
+		// spawn without a shell. This is safe because PkgManager is an allowlist.
+		await execFileAsync(`${pkgManager} install`, { cwd, shell: true });
+		return;
+	}
+	await execFileAsync(pkgManager, ["install"], { cwd });
+}
+
 async function installDependencies(
-	pkgManager: string,
+	pkgManager: PkgManager,
 	dest: string,
 	projectName: string,
 ): Promise<boolean> {
 	const spinner = prompts.spinner();
 	spinner.start(`Installing dependencies using ${pkgManager}...`);
-	const execAsync = promisify(exec);
 	try {
-		await execAsync(`${pkgManager} install`, {
-			cwd: dest,
-		});
+		await runInstall(pkgManager, dest);
 		spinner.stop("📦 Dependencies installed!");
 		return true;
 	} catch (error) {
@@ -69,11 +80,9 @@ async function installDependencies(
 }
 
 async function initGit(dest: string): Promise<boolean> {
-	const execAsync = promisify(exec);
-
 	const spinner = prompts.spinner();
 	try {
-		await execAsync("git --version");
+		await execFileAsync("git", ["--version"]);
 	} catch (error) {
 		prompts.log.warn("Git not found. Skipping git initialization.");
 		return true;
@@ -81,7 +90,7 @@ async function initGit(dest: string): Promise<boolean> {
 
 	spinner.start("Initializing git...");
 	try {
-		await execAsync("git init", {
+		await execFileAsync("git", ["init"], {
 			cwd: dest,
 		});
 		spinner.stop("🌱 Git initialized!");
@@ -115,8 +124,7 @@ function validateProjectName(value: string): string | undefined {
 
 async function main(): Promise<void> {
 	const defaultValue = "my-nube-app";
-	const pkgInfo = pkgFromUserAgent(process.env.npm_config_user_agent);
-	const pkgManager = pkgInfo ? pkgInfo.name : "npm";
+	const pkgManager = pkgManagerFromUserAgent(process.env.npm_config_user_agent);
 
 	prompts.intro("NubeSDK App");
 	const promptProjectName = await prompts.text({

@@ -12,6 +12,9 @@ export type DeviceScreenOrientation = "portrait" | "landscape";
 
 /**
  * Represents the screen state of the device.
+ *
+ * Kept current for the whole session: when the viewport changes the state is
+ * updated and `device:updated` is dispatched.
  */
 export type DeviceScreen = {
 	/** The width of the screen in pixels. */
@@ -130,6 +133,14 @@ export type CartItem = {
 
 	/** List of sub-items that compose the kit (when `is_kit` is true). */
 	sub_items: CartSubItem[];
+
+	/**
+	 * Categories the product belongs to, as `{ id, name }` with the name in the store
+	 * language. The root category is left out. Provided on storefront pages and in checkout;
+	 * `[]` when the host could not resolve them. In checkout, the lines of a kit carry the
+	 * kit product's categories.
+	 */
+	categories?: Category[];
 };
 
 /**
@@ -267,8 +278,11 @@ export type ProductDetails = {
 	canonical_url: string;
 	/** Unique identifier for the product. */
 	id: number;
-	/** Array of category IDs this product belongs to. */
-	categories?: Category["id"][];
+	/**
+	 * Categories the product belongs to, as `{ id, name }` with the name in the storefront
+	 * language. The root category is left out. Absent in the `minimal` product state.
+	 */
+	categories?: Category[];
 	/** Localized product description. */
 	description: LocalizedString;
 	/** Whether the product qualifies for free shipping. */
@@ -458,11 +472,29 @@ export type Store = {
 	/** Language code of the store (e.g., "en", "es"). */
 	language: LanguageKey;
 
+	/**
+	 * ISO 3166-1 alpha-2 code of the country the shopper is currently browsing (e.g., "AR", "VE").
+	 *
+	 * In multi-country stores this is the country selected in the storefront, which may differ
+	 * from the store's registered country.
+	 */
+	country?: string;
+
 	/** The store's theme template (e.g., "recife", "morelia", "rio"). */
 	theme: string;
 
 	/** Whether products can be added to the cart without redirecting to the cart page. */
 	quick_cart: boolean;
+
+	/**
+	 * Whether the slots on this page are created at runtime by the auto-slots
+	 * adapter, on a store whose theme has no SDK slots (an open FTP or deprecated
+	 * theme). Their position then approximates where the theme would render them.
+	 *
+	 * `false` on every other page, including checkout. Absent with SDK versions
+	 * that predate it: treat a missing value as `false`.
+	 */
+	auto_slots?: boolean;
 
 	/**
 	 * Level of detail of the product lists exposed in {@link NubeSDKState.location}.
@@ -477,7 +509,9 @@ export type Store = {
 type FixedProductListSectionName =
 	| "featured_products"
 	| "new_products"
-	| "sale_products";
+	| "sale_products"
+	| "best_seller_products"
+	| "promotion_products";
 type ProductSpecificProductListSectionName =
 	| "alternative_products"
 	| "complementary_products"

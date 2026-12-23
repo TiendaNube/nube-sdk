@@ -1,6 +1,6 @@
 {
   "name": "@tiendanube/nube-sdk-snippet",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Type definitions and utilities for NubeSDK snippets",
   "type": "module",
   "types": "./snippet-env.d.ts",
